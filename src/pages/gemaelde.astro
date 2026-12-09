@@ -36,7 +36,7 @@ const MANUAL_GEMAELDE: Array<{ title: string; technik: string; techniklabel: str
     techniklabel: "Öl & Acryl auf Leinwand",
     format: "60 × 75 cm",
     preis: "590,00 €",
-    beschreibung: "Zwei Figuren aus schillernden Seifenblasen auf tiefem Schwarz: sie mit wippendem Pferdeschwanz, er überreicht ihr einen Brief — umgeben von Herzen und schwebenden Blasen. Eine verspielte Liebeserklärung, die Figuren in Öl gemalt.",
+    beschreibung: "Zwei Figuren aus schillernden Seifenblasen auf tiefem Schwarz: sie mit wippendem Pferdeschwanz, er überreicht ihr sein Handy — der moderne Liebesbrief, umgeben von Herzen und schwebenden Blasen. Eine verspielte Liebeserklärung, die Figuren in Öl gemalt.",
     image: `${base}/gemaelde/seifenblasen-liebe.jpg`,
     status: "trocknung" as const,
     etsy: "",
@@ -52,6 +52,7 @@ const MANUAL_GEMAELDE: Array<{ title: string; technik: string; techniklabel: str
     image: `${base}/gemaelde/silent-crown.jpg`,
     status: "trocknung" as const,
     etsy: "",
+    verfuegbarAb: "März 2027",
   },
 ];
 
@@ -92,7 +93,7 @@ const jsonLd = {
   },
   "mainEntity": {
     "@type": "ItemList",
-    "numberOfItems": gemaelde.filter(g => g.status === "verfügbar").length,
+    "numberOfItems": gemaelde.length,
     "itemListElement": gemaelde.map((g, i) => {
       const { width, height } = parseDimensions(g.format);
       return {
@@ -174,10 +175,12 @@ const jsonLd = {
         {gemaelde.map(g => (
           <div class={`card gemaelde-card${g.status === 'trocknung' ? ' card-trocknung' : ''}`} data-technik={g.technik}>
             <div class="card-img-wrapper">
-              <img src={g.image} alt={`${g.title} – ${g.techniklabel}, ${g.format}, Sandra Heise`} loading="lazy" />
+              <button type="button" class="img-zoom" aria-label={`${g.title} vergrößert anzeigen`}>
+                <img src={g.image} alt={`${g.title} – ${g.techniklabel}, ${g.format}, Sandra Heise`} loading="lazy" />
+              </button>
               <span class="kunstwerk-label">{g.techniklabel}</span>
               {g.status === 'trocknung' ? (
-                <span class="badge badge-trocknung card-badge">In Trocknung</span>
+                <span class="badge badge-trocknung card-badge">{'verfuegbarAb' in g && g.verfuegbarAb ? `In Trocknung · ab ${g.verfuegbarAb}` : 'In Trocknung'}</span>
               ) : (
                 <span class="badge badge-teal card-badge">{g.format}</span>
               )}
@@ -217,6 +220,11 @@ const jsonLd = {
       </div>
     </div>
   </section>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Bild vergrößert">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Schließen">✕</button>
+    <img id="lightboxImg" alt="" />
+  </div>
 </Layout>
 
 <style>
@@ -359,7 +367,7 @@ const jsonLd = {
   }
 
   .badge-trocknung {
-    background-color: #6b7280;
+    background-color: #4b5563;
     color: white;
     font-size: 0.75rem;
     font-weight: 600;
@@ -392,13 +400,14 @@ const jsonLd = {
   .technik-tag {
     font-family: var(--font-title);
     font-size: 0.78rem;
-    color: var(--color-teal);
+    color: var(--color-tuerkis);
     font-weight: 600;
   }
 
   /* Karte im "In Trocknung"-Status */
-  .card-trocknung {
-    opacity: 0.8;
+  /* nur das Bild abdunkeln, nicht den Text (Kontrast) */
+  .card-trocknung .card-img-wrapper img {
+    opacity: 0.85;
   }
 
   .card-trocknung .card-img-wrapper::after {
@@ -411,7 +420,7 @@ const jsonLd = {
 
   .btn-disabled {
     background-color: #e5e7eb;
-    color: #9ca3af;
+    color: #4b5563;
     border: none;
     cursor: not-allowed;
     pointer-events: none;
@@ -424,6 +433,62 @@ const jsonLd = {
 
   .gemaelde-card { transition: all var(--transition-normal); }
   .gemaelde-card.hidden { display: none; }
+  .img-zoom {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+
+  .img-zoom:focus-visible {
+    outline: 3px solid var(--color-tuerkis);
+    outline-offset: -3px;
+  }
+
+  /* Labels liegen über dem Bild: Klicks gehen an den Zoom-Button durch */
+  .gemaelde-card .kunstwerk-label,
+  .gemaelde-card .card-badge { pointer-events: none; }
+
+  /* Lightbox */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    cursor: zoom-out;
+  }
+
+  .lightbox.open { display: flex; }
+
+  .lightbox img {
+    max-width: 90vw;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+    cursor: default;
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.5rem;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+  }
+
+  .lightbox-close:hover { opacity: 1; }
 </style>
 
 <script>
@@ -440,5 +505,41 @@ const jsonLd = {
         card.classList.toggle('hidden', f !== 'all' && t !== f);
       });
     });
+  });
+
+  // Lightbox
+  const lightbox = document.getElementById('lightbox')!;
+  const lightboxImg = document.getElementById('lightboxImg') as HTMLImageElement;
+  let lastTrigger: HTMLElement | null = null;
+
+  function openLightbox(trigger: HTMLElement) {
+    const img = trigger.querySelector('img');
+    if (!img) return;
+    lastTrigger = trigger;
+    lightboxImg.src = img.src;
+    lightboxImg.alt = img.alt;
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('lightboxClose')?.focus();
+  }
+
+  function closeLightbox() {
+    if (!lightbox.classList.contains('open')) return;
+    lightbox.classList.remove('open');
+    document.body.style.overflow = '';
+    lastTrigger?.focus();
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.gemaelde-card .img-zoom').forEach(btn => {
+    btn.addEventListener('click', () => openLightbox(btn));
+  });
+
+  document.getElementById('lightboxClose')?.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', e => {
+    if (!lightbox.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    // einziges bedienbares Element im Dialog: Fokus bleibt auf dem Schließen-Button
+    if (e.key === 'Tab') { e.preventDefault(); document.getElementById('lightboxClose')?.focus(); }
   });
 </script>
