@@ -29,13 +29,25 @@ const SUPPLEMENTS: Record<string, { technik: string; techniklabel: string; forma
 };
 
 // Gemälde die (noch) nicht auf Etsy sind
-const MANUAL_GEMAELDE = [
+const MANUAL_GEMAELDE: Array<{ title: string; technik: string; techniklabel: string; format: string; preis: string; beschreibung: string; image: string; status: "trocknung"; etsy: string; verfuegbarAb?: string }> = [
+  {
+    title: "Seifenblasen-Liebe",
+    technik: "öl",
+    techniklabel: "Öl & Acryl auf Leinwand",
+    format: "60 × 75 cm",
+    preis: "590,00 €",
+    beschreibung: "Zwei Figuren aus schillernden Seifenblasen auf tiefem Schwarz: sie mit wippendem Pferdeschwanz, er überreicht ihr einen Brief — umgeben von Herzen und schwebenden Blasen. Eine verspielte Liebeserklärung, die Figuren in Öl gemalt.",
+    image: `${base}/gemaelde/seifenblasen-liebe.jpg`,
+    status: "trocknung" as const,
+    etsy: "",
+    verfuegbarAb: "September 2027",
+  },
   {
     title: "Silent Crown",
     technik: "öl",
     techniklabel: "Öl auf Leinwand",
     format: "80 × 80 cm",
-    preis: "525,00 €",
+    preis: "690,00 €",
     beschreibung: "Modernes Frauenporträt mit geschlossenen Augen und aufgesetzter Krone. Farbakzente in Blau, Pink und Türkis vereinen Ruhe und Stärke in einer faszinierenden Komposition.",
     image: `${base}/gemaelde/silent-crown.jpg`,
     status: "trocknung" as const,
@@ -44,10 +56,10 @@ const MANUAL_GEMAELDE = [
 ];
 
 const GEMAELDE = [
-  { title: "Blütengeist – Ausdruck einer Seele", preis: "275,00 €", image: `${base}/gemaelde/blutengeist.jpg`, etsy: "https://www.etsy.com/de/listing/4307467400/ol-gemalde-original-frau-mit-blumen", ...SUPPLEMENTS["4307467400"] },
-  { title: "Farbenfroh", preis: "525,00 €", image: `${base}/gemaelde/farbenfroh.jpg`, etsy: "https://www.etsy.com/de/listing/4365612544/ol-gemalde-original-farbenfrohe-frau", ...SUPPLEMENTS["4365612544"] },
-  { title: "Vergängliche Stärke", preis: "95,00 €", image: `${base}/gemaelde/vergaengliche-staerke.jpg`, etsy: "https://www.etsy.com/de/listing/4354656293/acryl-gemalde-original-vergangliche", ...SUPPLEMENTS["4354656293"] },
-  { title: "Vergängliche Stärke 2", preis: "95,00 €", image: `${base}/gemaelde/vergaengliche-staerke-2.jpg`, etsy: "https://www.etsy.com/de/listing/4354656511/acryl-gemalde-original-vergangliche", ...SUPPLEMENTS["4354656511"] },
+  { title: "Blütengeist – Ausdruck einer Seele", preis: "690,00 €", image: `${base}/gemaelde/blutengeist.jpg`, etsy: "https://www.etsy.com/de/listing/4307467400/ol-gemalde-original-frau-mit-blumen", ...SUPPLEMENTS["4307467400"] },
+  { title: "Farbenfroh", preis: "690,00 €", image: `${base}/gemaelde/farbenfroh.jpg`, etsy: "https://www.etsy.com/de/listing/4365612544/ol-gemalde-original-farbenfrohe-frau", ...SUPPLEMENTS["4365612544"] },
+  { title: "Vergängliche Stärke", preis: "375,00 €", image: `${base}/gemaelde/vergaengliche-staerke.jpg`, etsy: "https://www.etsy.com/de/listing/4354656293/acryl-gemalde-original-vergangliche", ...SUPPLEMENTS["4354656293"] },
+  { title: "Vergängliche Stärke 2", preis: "375,00 €", image: `${base}/gemaelde/vergaengliche-staerke-2.jpg`, etsy: "https://www.etsy.com/de/listing/4354656511/acryl-gemalde-original-vergangliche", ...SUPPLEMENTS["4354656511"] },
 ].map(g => ({ ...g, status: "verfügbar" as const }));
 
 const gemaelde = [...MANUAL_GEMAELDE, ...GEMAELDE];
@@ -180,7 +192,7 @@ const jsonLd = {
               <div class="card-footer">
                 <span class="technik-tag">{g.techniklabel}</span>
                 {g.status === 'trocknung' ? (
-                  <span class="btn btn-disabled btn-sm">Bald verfügbar</span>
+                  <span class="btn btn-disabled btn-sm">{'verfuegbarAb' in g && g.verfuegbarAb ? `Ab ${g.verfuegbarAb}` : 'Bald verfügbar'}</span>
                 ) : (
                   <a href={outUrl(g.etsy)} target="_blank" rel="noopener noreferrer" class="btn btn-partner btn-sm">
                     Auf Etsy ansehen
